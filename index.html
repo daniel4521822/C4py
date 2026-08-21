@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C4PY - Communauté Gaming</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;}
+
+:root {
+  --bg-main: #03060d;
+  --bg-card: rgba(255, 255, 255, 0.03);
+  --border-card: rgba(255, 255, 255, 0.08);
+  --primary: #229cff;
+  --primary-hover: #0080ff;
+  --danger: #ef4444;
+}
+
+body{
+  min-height:100vh;
+  color:white;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(34, 156, 255, 0.15), transparent 40%),
+    radial-gradient(circle at 80% 20%, rgba(168, 85, 247, 0.1), transparent 35%),
+    var(--bg-main);
+  background-attachment: fixed;
+}
+
+.navbar{
+  height:75px;
+  padding:0 30px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--border-card);
+  background:rgba(3, 6, 13, 0.85);
+  backdrop-filter:blur(16px);
+  position:sticky;
+  top:0;
+  z-index:100;
+}
+
+.logo {
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: -1.5px;
+  text-decoration: none;
+  color: white;
+  text-transform: uppercase;
+}
+
+.logo span {
+  background: linear-gradient(135deg, var(--primary), #a855f7);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.nav-right{ display:flex; align-items:center; gap:12px; }
+
+.user-profile-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 6px 14px 6px 8px;
+  border-radius: 30px;
+  border: 1px solid var(--border-card);
+  cursor: pointer;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), #a855f7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 15px;
+  text-transform: uppercase;
+  object-fit: cover;
+}
+
+.role-badge {
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.role-owner { background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.4); }
+.role-member { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4); }
+
+.login-button, .logout-button, .admin-menu-btn {
+  padding:10px 18px;
+  border-radius:10px;
+  border:1px solid var(--border-card);
+  background:rgba(255,255,255,.05);
+  color:white;
+  font-weight:600;
+  cursor:pointer;
+}
+
+.admin-menu-btn {
+  background: rgba(168, 85, 247, 0.2);
+  border-color: rgba(168, 85, 247, 0.4);
+  color: #c084fc;
+}
+
+.hero{ padding:120px 20px 80px; display:flex; flex-direction:column; align-items:center; text-align:center; }
+.hero h1{ margin:25px 0; font-size:clamp(45px, 8vw, 80px); font-weight: 900; }
+.hero h1 span{ background: linear-gradient(135deg, #229cff, #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+.buttons{ display:flex; gap:15px; margin-top:35px; }
+.primary, .secondary{ height:52px; padding:0 28px; border-radius:12px; font-weight:700; cursor:pointer; }
+.primary{ border:none; color:white; background:linear-gradient(135deg, var(--primary), #0052cc); }
+.secondary{ border:1px solid var(--border-card); background:rgba(255,255,255,.04); color:white; }
+
+.modal{ display:none; position:fixed; inset:0; z-index:999; padding:20px; align-items:center; justify-content:center; background:rgba(0,0,0,.85); backdrop-filter:blur(12px); }
+.modal.active{ display:flex; }
+.modal-box{ width:100%; max-width:480px; max-height:90vh; overflow-y:auto; padding:32px; border-radius:24px; background:#090d16; border:1px solid rgba(255,255,255,.12); }
+.close{ float:right; border:none; background:none; color:#94a3b8; font-size:28px; cursor:pointer; }
+
+label { display: block; font-size: 12px; font-weight: 700; color: #94a3b8; margin-top: 15px; text-transform: uppercase; }
+input, textarea, select{ width:100%; margin-top:8px; padding:12px; border-radius:10px; border:1px solid #1e293b; background:#030712; color:white; outline:none; }
+.action{ width:100%; margin-top:15px; padding:12px; border:none; border-radius:10px; background:var(--primary); color:white; font-weight:700; cursor:pointer; }
+.action-danger{ background: var(--danger); }
+
+.chat { height: 350px; overflow-y: auto; padding: 15px; margin-top: 15px; border-radius: 14px; background: #030712; border: 1px solid #1e293b; display: flex; flex-direction: column; gap: 12px; }
+.chat-message { display: flex; gap: 10px; align-items: flex-start; max-width: 85%; }
+.chat-message.user { align-self: flex-end; flex-direction: row-reverse; }
+.chat-message .msg-content { display: flex; flex-direction: column; gap: 2px; }
+.chat-message.user .msg-content { align-items: flex-end; }
+.chat-message .msg-header { display: flex; align-items: center; gap: 6px; font-size: 11px; }
+.chat-message .msg-bubble { background: #0f172a; padding: 10px 14px; border-radius: 12px; font-size: 14px; margin-top:4px; }
+.chat-message.user .msg-bubble { background: var(--primary); }
+
+.admin-section { border: 1px solid #1e293b; padding: 15px; border-radius: 12px; margin-top: 15px; background: rgba(255,255,255,0.01); }
+
+footer{ padding:40px 20px; text-align:center; border-top:1px solid var(--border-card); color:#64748b; }
+</style>
+</head>
+
+<body>
+
+<header class="navbar">
+  <a href="#" class="logo">C4<span>PY</span></a>
+  <div class="nav-right">
+    <button class="admin-menu-btn" id="adminBtn" style="display:none">⚙️ Admin</button>
+    <div id="userProfile" class="user-profile-btn" style="display:none">
+      <div id="userAvatarContainer"><div id="userAvatar" class="avatar">U</div></div>
+      <span id="userName" style="font-weight:600; font-size:14px;"></span>
+      <span id="userRoleBadge" class="role-badge role-member">Member</span>
+    </div>
+    <button class="login-button" id="loginButton">Se connecter</button>
+    <button class="logout-button" id="logoutButton" style="display:none">Déconnexion</button>
+  </div>
+</header>
+
+<main id="mainContent">
+<section class="hero">
+  <h1>Bienvenue dans<br><span>ton espace gaming.</span></h1>
+  <div class="buttons">
+    <button class="primary" id="joinButton">Rejoindre C4PY →</button>
+    <button class="secondary" id="chatButton">💬 Ouvrir le chat</button>
+  </div>
+</section>
+</main>
+
+<footer>C4<span style="color:var(--primary)">PY</span></footer>
+
+<!-- MODALS -->
+<div class="modal" id="loginModal">
+  <div class="modal-box">
+    <button class="close" onclick="closeModal(loginModal)">×</button>
+    <h2>Connexion 🔐</h2>
+    <input id="loginEmail" type="email" placeholder="E-mail">
+    <input id="loginPassword" type="password" placeholder="Mot de passe">
+    <button class="action" id="loginSubmit">Se connecter</button>
+    <div id="loginMessage" style="margin-top:10px; font-size:12px;"></div>
+  </div>
+</div>
+
+<div class="modal" id="joinModal">
+  <div class="modal-box">
+    <button class="close" onclick="closeModal(joinModal)">×</button>
+    <h2>Rejoins C4PY 👥</h2>
+    <input id="joinUsername" placeholder="Pseudo">
+    <input id="joinEmail" type="email" placeholder="E-mail">
+    <input id="joinPassword" type="password" placeholder="Mot de passe">
+    <button class="action" id="joinSubmit">Créer mon compte</button>
+    <div id="joinMessage" style="margin-top:10px; font-size:12px;"></div>
+  </div>
+</div>
+
+<div class="modal" id="chatModal">
+  <div class="modal-box" style="max-width: 550px;">
+    <button class="close" onclick="closeModal(chatModal)">×</button>
+    <h2>Chat Général 💬</h2>
+    <div class="chat" id="chatMessages"></div>
+    <div style="display:flex; gap:8px; margin-top:12px;">
+      <input id="chatInput" placeholder="Écris un message..." style="margin:0;">
+      <button class="action" id="sendButton" style="width:70px; margin:0;">➤</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="profileModal">
+  <div class="modal-box">
+    <button class="close" onclick="closeModal(profileModal)">×</button>
+    <h2>Paramètres du Profil ⚙️</h2>
+    <label>Photo de profil (Téléphone)</label>
+    <input type="file" id="avatarFileInput" accept="image/*">
+    <label>Modifier le Pseudo</label>
+    <input id="profileNameInput" placeholder="Nouveau pseudo">
+    <button class="action" id="updateNameBtn">Changer le pseudo</button>
+    <label>Numéro de Téléphone</label>
+    <input id="profilePhoneInput" placeholder="+33 6 12 34 56 78">
+    <button class="action" id="updatePhoneBtn">Enregistrer le numéro</button>
+    <label>Nouveau Mot de Passe</label>
+    <input id="profilePassInput" type="password" placeholder="Nouveau mot de passe">
+    <button class="action" id="updatePassBtn">Mettre à jour le mot de passe</button>
+    <div id="profileMessage" style="margin-top:10px; font-size:12px;"></div>
+  </div>
+</div>
+
+<!-- MODAL PANEL ADMIN -->
+<div class="modal" id="adminModal">
+  <div class="modal-box">
+    <button class="close" onclick="closeModal(adminModal)">×</button>
+    <h2>Panel Administration ⚙️</h2>
+    
+    <div class="admin-section">
+      <h3 style="font-size:14px; color:#c084fc;">Gestion des utilisateurs</h3>
+      <label>Pseudo du joueur</label>
+      <input id="adminTargetUser" placeholder="Ex: PseudoJoueur">
+      
+      <label>Attribuer un rôle</label>
+      <select id="adminRoleSelect">
+        <option value="member">Membre</option>
+        <option value="VIP">VIP</option>
+        <option value="Modérateur">Modérateur</option>
+        <option value="Admin">Admin</option>
+      </select>
+      <button class="action" id="adminAssignRoleBtn">Attribuer le rôle</button>
+      
+      <button class="action action-danger" id="adminBanBtn" style="margin-top:10px;">🚫 Bannir l'utilisateur</button>
+    </div>
+
+    <div class="admin-section" style="border-color: rgba(239, 68, 68, 0.3);">
+      <h3 style="font-size:14px; color:var(--danger);">Zone de Danger</h3>
+      <p style="font-size:11px; color:#94a3b8; margin-top:5px;">Cette action va détruire l'interface du site pour tous les utilisateurs locaux.</p>
+      <button class="action action-danger" id="destroySiteBtn" style="margin-top:10px;">💥 DÉTRUIRE LE SITE</button>
+    </div>
+
+    <div id="adminStatusMsg" style="margin-top:10px; font-size:12px; text-align:center;"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/appwrite@17.0.0"></script>
+<script>
+window.client = window.client || new Appwrite.Client();
+window.client.setEndpoint("https://cloud.appwrite.io/v1").setProject("6a87c4900028aba54648");
+
+const account = new Appwrite.Account(window.client);
+const databases = new Appwrite.Databases(window.client);
+
+const DATABASE_ID = "c4py";
+const MESSAGES_COLLECTION_ID = "messages";
+const OWNER_ID = "6a87cef3000826c67835";
+
+let currentUser = null;
+let currentRole = "member";
+let userAvatarUrl = localStorage.getItem("c4py_avatar") || null;
+
+if(localStorage.getItem("c4py_destroyed") === "true") {
+  document.body.innerHTML = "<div style='height:100vh; display:flex; align-items:center; justify-content:center; background:#000; color:red; font-size:30px; font-weight:900;'>SITE DÉTRUIT PAR L'ADMINISTRATEUR</div>";
+}
+
+const openModal = m => m.classList.add("active");
+const closeModal = m => m.classList.remove("active");
+
+async function updateUser(){
+  try {
+    currentUser = await account.get();
+    currentRole = (currentUser.$id === OWNER_ID) ? "owner" : (localStorage.getItem("c4py_role_" + currentUser.name) || "member");
+    document.getElementById("userName").textContent = currentUser.name;
+    
+    renderAvatar(document.getElementById("userAvatarContainer"), currentUser.name, userAvatarUrl);
+    
+    const badge = document.getElementById("userRoleBadge");
+    badge.textContent = currentRole.toUpperCase();
+    badge.className = `role-badge role-${currentRole}`;
+
+    document.getElementById("userProfile").style.display = "flex";
+    document.getElementById("loginButton").style.display = "none";
+    document.getElementById("logoutButton").style.display = "inline-block";
+
+    if(currentUser.$id === OWNER_ID) {
+      document.getElementById("adminBtn").style.display = "inline-block";
+    } else {
+      document.getElementById("adminBtn").style.display = "none";
+    }
+
+  } catch(e) {
+    currentUser = null;
+    document.getElementById("userProfile").style.display = "none";
+    document.getElementById("loginButton").style.display = "inline-block";
+    document.getElementById("logoutButton").style.display = "none";
+    document.getElementById("adminBtn").style.display = "none";
+  }
+}
+
+function renderAvatar(container, name, imgSrc) {
+  if(imgSrc) {
+    container.innerHTML = `<img src="${imgSrc}" class="avatar">`;
+  } else {
+    container.innerHTML = `<div class="avatar">${(name || "U").charAt(0).toUpperCase()}</div>`;
+  }
+}
+
+updateUser();
+
+document.getElementById("loginButton").onclick = () => openModal(loginModal);
+document.getElementById("joinButton").onclick = () => openModal(joinModal);
+document.getElementById("adminBtn").onclick = () => openModal(adminModal);
+document.getElementById("userProfile").onclick = () => {
+  document.getElementById("profileNameInput").value = currentUser.name || "";
+  openModal(profileModal);
+};
+
+document.getElementById("avatarFileInput").onchange = (e) => {
+  const file = e.target.files[0];
+  if(file) {
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      userAvatarUrl = evt.target.result;
+      localStorage.setItem("c4py_avatar", userAvatarUrl);
+      updateUser();
+    };
+    reader.readAsDataURL(file);
+  }
+};
+
+document.getElementById("loginSubmit").onclick = async () => {
+  try {
+    await account.createEmailPasswordSession(loginEmail.value.trim(), loginPassword.value);
+    await updateUser();
+    closeModal(loginModal);
+  } catch(e) { loginMessage.textContent = "❌ Identifiants incorrects."; }
+};
+
+document.getElementById("joinSubmit").onclick = async () => {
+  try {
+    await account.create(Appwrite.ID.unique(), joinEmail.value.trim(), joinPassword.value, joinUsername.value.trim());
+    await account.createEmailPasswordSession(joinEmail.value.trim(), joinPassword.value);
+    await updateUser();
+    closeModal(joinModal);
+  } catch(e) { joinMessage.textContent = "❌ Erreur de création."; }
+};
+
+document.getElementById("logoutButton").onclick = async () => {
+  await account.deleteSession("current");
+  await updateUser();
+};
+
+document.getElementById("updateNameBtn").onclick = async () => {
+  try {
+    await account.updateName(profileNameInput.value.trim());
+    await updateUser();
+    profileMessage.textContent = "✓ Pseudo mis à jour !";
+  } catch(e) { profileMessage.textContent = "❌ Erreur pseudo."; }
+};
+
+document.getElementById("chatButton").onclick = () => {
+  if(!currentUser) return openModal(loginModal);
+  
+  if(localStorage.getItem("c4py_banned_" + currentUser.name) === "true") {
+    alert("❌ Tu es banni du chat par un administrateur.");
+    return;
+  }
+  
+  openModal(chatModal);
+  loadMessages();
+};
+
+async function loadMessages() {
+  const container = chatMessages;
+  try {
+    const res = await databases.listDocuments(DATABASE_ID, MESSAGES_COLLECTION_ID);
+    container.innerHTML = "";
+    res.documents.forEach(doc => {
+      let u = "Membre", r = "member", m = doc.text || "";
+      if(m.startsWith("{")) {
+        try {
+          const p = JSON.parse(m);
+          u = p.u || u; r = p.r || r; m = p.m || "";
+        } catch(e){}
+      }
+      const isUser = currentUser && (u === currentUser.name);
+      container.innerHTML += `
+        <div class="chat-message ${isUser ? 'user' : ''}">
+          <div class="avatar">${u.charAt(0).toUpperCase()}</div>
+          <div class="msg-content">
+            <div class="msg-header">
+              <b>${u}</b>
+              <span class="role-badge role-${r.toLowerCase()}">${r}</span>
+            </div>
+            <div class="msg-bubble">${m}</div>
+          </div>
+        </div>`;
+    });
+    container.scrollTop = container.scrollHeight;
+  } catch(e) { container.innerHTML = "Erreur de chargement."; }
+}
+
+document.getElementById("sendButton").onclick = async () => {
+  if(localStorage.getItem("c4py_banned_" + currentUser.name) === "true") {
+    alert("❌ Tu es banni du chat.");
+    return;
+  }
+
+  const text = chatInput.value.trim();
+  if(!text) return;
+  const payload = JSON.stringify({ u: currentUser.name, r: currentRole, m: text });
+  try {
+    await databases.createDocument(DATABASE_ID, MESSAGES_COLLECTION_ID, Appwrite.ID.unique(), { text: payload });
+    chatInput.value = "";
+    loadMessages();
+  } catch(e) { alert("❌ Erreur d'envoi. Pense à vider les documents de ta collection sur Appwrite."); }
+};
+
+/* --- FONCTIONS DU PANEL ADMIN --- */
+
+document.getElementById("adminAssignRoleBtn").onclick = () => {
+  const target = document.getElementById("adminTargetUser").value.trim();
+  const role = document.getElementById("adminRoleSelect").value;
+  if(!target) return alert("Saisis un pseudo.");
+  
+  localStorage.setItem("c4py_role_" + target, role);
+  document.getElementById("adminStatusMsg").textContent = `✓ Rôle "${role}" attribué à ${target}`;
+};
+
+document.getElementById("adminBanBtn").onclick = () => {
+  const target = document.getElementById("adminTargetUser").value.trim();
+  if(!target) return alert("Saisis un pseudo.");
+  
+  localStorage.setItem("c4py_banned_" + target, "true");
+  document.getElementById("adminStatusMsg").textContent = `🚫 ${target} a été banni.`;
+};
+
+document.getElementById("destroySiteBtn").onclick = () => {
+  const firstCheck = confirm("⚠️ ATTENTION : Tu es sur le point de détruire le site ! Continuer ?");
+  if(!firstCheck) return;
+
+  const secondCheck = prompt("💥 CONFIRMATION FINALE : Tape 'SUPPRIMER' en majuscules pour exécuter la destruction.");
+  if(secondCheck === "SUPPRIMER") {
+    localStorage.setItem("c4py_destroyed", "true");
+    document.body.innerHTML = "<div style='height:100vh; display:flex; align-items:center; justify-content:center; background:#000; color:red; font-size:30px; font-weight:900;'>SITE DÉTRUIT PAR L'ADMINISTRATEUR</div>";
+  } else {
+    alert("❌ Annulé : le mot de confirmation est incorrect.");
+  }
+};
+</script>
+
+</body>
+  </html>
+  
